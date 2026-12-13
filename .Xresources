@@ -1,69 +1,64 @@
-! Nord Color Scheme
+! Site palette for X11 and the dwm xrdb patch.
+#define surface #211e1a
+#define ink #d0c8b8
+#define rule #3b362e
+#define rose #d28b96
+#define selected #53373e
 
-#define nord0 #2E3440
-#define nord1 #3B4252
-#define nord2 #434C5E
-#define nord3 #4C566A
-#define nord4 #D8DEE9
-#define nord5 #E5E9F0
-#define nord6 #ECEFF4
-#define nord7 #8FBCBB
-#define nord8 #88C0D0
-#define nord9 #81A1C1
-#define nord10 #5E81AC
-#define nord11 #BF616A
-#define nord12 #D08770
-#define nord13 #EBCB8B
-#define nord14 #A3BE8C
-#define nord15 #B48EAD
-
-*.foreground:   nord4
-*.background:   nord0
-*.cursorColor:  nord4
+*.foreground: ink
+*.background: surface
+*.cursorColor: rose
 *fading: 35
-*fadeColor: nord3
+*fadeColor: rule
 
-*.color0: nord1
-*.color1: nord11
-*.color2: nord14
-*.color3: nord13
-*.color4: nord9
-*.color5: nord15
-*.color6: nord8
-*.color7: nord5
-*.color8: nord3
-*.color9: nord11
-*.color10: nord14
-*.color11: nord13
-*.color12: nord9
-*.color13: nord15
-*.color14: nord7
-*.color15: nord6
+*.color0:  #2c2823
+*.color1:  #d28b96
+*.color2:  #a8b86a
+*.color3:  #d2ab75
+*.color4:  #78a8b7
+*.color5:  #bd9cbc
+*.color6:  #88b6ac
+*.color7:  #d0c8b8
+*.color8:  #968e7c
+*.color9:  #e9a4af
+*.color10: #becd83
+*.color11: #e4bf8c
+*.color12: #9bc4d0
+*.color13: #d3b4d1
+*.color14: #a2cbbb
+*.color15: #f0e8d8
 
-
-! Dwm xrdb patch colors
-dwm.normbordercolor: nord3
-dwm.normbgcolor: nord0
-dwm.normfgcolor: nord4
-dwm.selbordercolor: nord7
-dwm.selbgcolor: nord10
-dwm.selfgcolor: nord6
+dwm.normbordercolor: rule
+dwm.normbgcolor: surface
+dwm.normfgcolor: ink
+dwm.selbordercolor: rose
+dwm.selbgcolor: selected
+dwm.selfgcolor: #fff1e7
 
 ! Black color that will not be affected by bold highlighting.
-*.color66: #2E3440
-*color66:  #2E3440
+*.color66: surface
+*color66:  surface
 
-! Xclock colors.
-XClock*foreground: #E5E9F0
-XClock*background: #2E3440
-XClock*majorColor:  rgba:8f/bc/bb/ff
-XClock*minorColor:  rgba:8f/bc/bb/ff
-XClock*hourColor:   rgba:8f/bc/bb/ff
-XClock*minuteColor: rgba:8f/bc/bb/ff
-XClock*secondColor: rgba:8f/bc/bb/ff
+XClock*foreground: ink
+XClock*background: surface
+XClock*majorColor:  rgba:78/a8/b7/ff
+XClock*minorColor:  rgba:78/a8/b7/ff
+XClock*hourColor:   rgba:d2/8b/96/ff
+XClock*minuteColor: rgba:d2/8b/96/ff
+XClock*secondColor: rgba:a8/b8/6a/ff
 
 ! Set depth to make transparency work.
 URxvt*depth: 32
-URxvt.font: xft:SourceCodePro:pixelsize=16
+URxvt.font: xft:JetBrains Mono:pixelsize=16
 URxvt.scrollBar: false
-URxvt.internalBorder:  15
+URxvt.internalBorder: 15
+
+!Xft.dpi: 144
+
+! These might also be useful depending on your monitor and personal preference:
+!Xft.autohint: 0
+!Xft.lcdfilter:  lcddefault
+!Xft.hintstyle:  hintfull
+!Xft.hinting: 1
+!Xft.antialias: 1
+!Xft.rgba: rgb

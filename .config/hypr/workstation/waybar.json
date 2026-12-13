@@ -1,0 +1,67 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 30,
+  "spacing": 0,
+  "modules-left": [
+    "custom/search",
+    "hyprland/workspaces"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "tray",
+    "network",
+    "backlight",
+    "pulseaudio",
+    "battery"
+  ],
+  "hyprland/workspaces": {
+    "format": "{id}",
+    "show-special": false,
+    "on-click": "activate",
+    "persistent-workspaces": {"*": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+  },
+  "clock": {
+    "format": "{:%H:%M}",
+    "tooltip-format": "{:%A, %d %B %Y}"
+  },
+  "network": {
+    "format-wifi": "Wi-Fi",
+    "format-ethernet": "LAN",
+    "format-disconnected": "Offline",
+    "tooltip-format": "{ifname} · {ipaddr}",
+    "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ifname} · {ipaddr}",
+    "tooltip-format-disconnected": "Network disconnected"
+  },
+  "backlight": {
+    "format": "Light {percent}%",
+    "on-scroll-up": "brightnessctl -c backlight set +5%",
+    "on-scroll-down": "brightnessctl -c backlight -n 1 set 5%-",
+    "tooltip-format": "Display brightness · {percent}%"
+  },
+  "pulseaudio": {
+    "format": "Vol {volume}%",
+    "format-muted": "Muted",
+    "on-click": "pavucontrol",
+    "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "max-volume": 100,
+    "tooltip-format": "{desc} · {volume}%"
+  },
+  "battery": {
+    "states": {
+      "warning": 20,
+      "critical": 10
+    },
+    "format": "Bat {capacity}%",
+    "format-charging": "AC {capacity}%",
+    "tooltip-format": "{capacity}% · {timeTo}"
+  },
+  "start_hidden": false,
+  "custom/search": {
+    "format": "Search",
+    "tooltip-format": "Apps, windows, and actions · Super+P / Super+F12",
+    "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/workstation/desktop\" launcher"
+  }
+}

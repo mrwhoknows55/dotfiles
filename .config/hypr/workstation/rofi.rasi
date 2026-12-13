@@ -1,0 +1,55 @@
+configuration {
+    modes: "drun,run";
+    font: "JetBrains Mono 11";
+    show-icons: true;
+    icon-theme: "Adwaita";
+    combi-display-format: "{text}  <span size='small' foreground='#b8a99a'>{mode}</span>";
+    drun {
+        display-name: "App";
+        fallback-icon: "application-x-executable";
+    }
+    run { display-name: "Command"; }
+    combi { display-name: "Search"; }
+    windows { display-name: "Window"; }
+    actions { display-name: "Action"; }
+}
+* {
+    background-color: transparent;
+    text-color: #d0c8b8;
+    highlight: bold #f2aab5;
+}
+window {
+    width: 640px;
+    location: north;
+    y-offset: 13%;
+    background-color: #211e1a;
+    border: 1px;
+    border-color: #6a554c;
+    border-radius: 8px;
+}
+mainbox { children: [inputbar, message, listview]; padding: 12px; spacing: 7px; }
+inputbar {
+    children: [prompt, entry];
+    spacing: 13px;
+    padding: 14px 11px;
+    background-color: #2a2520;
+    border: 0 0 1px;
+    border-color: #51443b;
+}
+prompt {
+    text-color: #d28b96;
+    font: "JetBrains Mono Medium 13";
+}
+entry {
+    font: "JetBrains Mono 14";
+    text-color: #f0dfcf;
+    cursor-color: #e8a1ac;
+    placeholder: "Type to filter";
+    placeholder-color: #a69c8c;
+}
+listview { lines: 8; fixed-height: false; spacing: 2px; scrollbar: false; border: 0; }
+element { padding: 8px 11px; spacing: 10px; border-radius: 4px; }
+element normal.normal, element alternate.normal { background-color: transparent; text-color: #d0c8b8; }
+element selected.normal { background-color: #53373e; text-color: #fff1e7; }
+element-text, element-icon { background-color: inherit; text-color: inherit; }
+element-icon { size: 20px; }

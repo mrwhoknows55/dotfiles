@@ -1,0 +1,36 @@
+@define-color theme_bg_color #211e1a;
+@define-color theme_fg_color #d0c8b8;
+@define-color theme_base_color #261f1c;
+@define-color theme_text_color #d0c8b8;
+@define-color theme_selected_bg_color #53373e;
+@define-color theme_selected_fg_color #fff1e7;
+@define-color borders #59463f;
+
+window.background, dialog, popover, popover contents,
+headerbar, menubar, toolbar, statusbar, actionbar, sidebar {
+    background-color: @theme_bg_color;
+    background-image: none;
+    color: @theme_fg_color;
+    border-color: @borders;
+}
+
+entry, button, menubar > menuitem {
+    background-color: #2c2823;
+    background-image: none;
+    color: @theme_fg_color;
+    border-color: @borders;
+}
+
+button:hover, entry:focus {
+    border-color: #d28b96;
+}
+
+.view, treeview, textview text, iconview, list, listview {
+    background-color: @theme_base_color;
+    color: @theme_text_color;
+}
+
+*:selected, selection {
+    background-color: @theme_selected_bg_color;
+    color: @theme_selected_fg_color;
+}

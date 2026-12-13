@@ -1,0 +1,11 @@
+@import url("../gtk-3.0/gtk.css");
+
+@define-color window_bg_color #211e1a;
+@define-color window_fg_color #d0c8b8;
+@define-color view_bg_color #261f1c;
+@define-color view_fg_color #d0c8b8;
+@define-color headerbar_bg_color #211e1a;
+@define-color headerbar_fg_color #d0c8b8;
+@define-color accent_color #d28b96;
+@define-color accent_bg_color #53373e;
+@define-color accent_fg_color #fff1e7;

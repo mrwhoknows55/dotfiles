@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(dirname -- "$(realpath -- "$0")")
+
+phase_at() {
+    local clock=$1
+    [[ $clock =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || return 2
+    local minutes=$((10#${clock:0:2} * 60 + 10#${clock:3:2}))
+    if (( minutes < 330 || minutes >= 1185 )); then
+        printf '%s\n' night
+    elif (( minutes < 450 )); then
+        printf '%s\n' dawn
+    elif (( minutes < 660 )); then
+        printf '%s\n' morning
+    elif (( minutes < 960 )); then
+        printf '%s\n' midday
+    elif (( minutes < 1080 )); then
+        printf '%s\n' golden-hour
+    else
+        printf '%s\n' dusk
+    fi
+}
+
+refresh() (
+    exec 8>"$runtime.wallpaper-lock"
+    flock 8
+    local phase image active reply
+    phase=$(phase_at "$(date +%H:%M)")
+    image="$root/sky-$phase.png"
+    if [[ ! -r $image || ! -s $image ]]; then
+        printf '[%s] Wallpaper missing or empty: %s\n' "$(date -Is)" "$image" >&2
+        return 1
+    fi
+    if [[ ${1:-} != force ]] && active=$(hyprctl hyprpaper listactive 2>/dev/null) &&
+        [[ -n $active ]] && awk -v image="$image" 'substr($0, index($0, ": ") + 2) != image {exit 1}' <<< "$active"; then
+        return 0
+    fi
+    # Updating the fallback also supplies the current image to newly connected outputs.
+    if ! reply=$(hyprctl hyprpaper wallpaper ",$image,cover" 2>&1) || [[ -n $reply && $reply != ok ]]; then
+        printf '[%s] Could not apply %s: %s\n' "$(date -Is)" "$phase" "$reply" >&2
+        return 1
+    fi
+)
+
+if [[ ${1:-} == phase ]]; then
+    phase_at "${2:-$(date +%H:%M)}"
+    exit
+fi
+
+umask 077
+runtime="${XDG_RUNTIME_DIR:?}/hypr-workstation-${HYPRLAND_INSTANCE_SIGNATURE:?}"
+logs="${XDG_STATE_HOME:-$HOME/.local/state}/hypr-workstation/sessions/$HYPRLAND_INSTANCE_SIGNATURE"
+mkdir -p -m 700 -- "$logs"
+case "${1:-}" in
+    resume)
+        hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })' >>"$logs/hypridle.log" 2>&1 || true
+        refresh force >>"$logs/wallpaper.log" 2>&1 ;;
+    refresh) refresh force >>"$logs/wallpaper.log" 2>&1 ;;
+    watch)
+        # The daemon and this watcher are started independently.
+        for (( attempt = 0; attempt < 10; attempt++ )); do
+            [[ -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.hyprpaper.sock" ]] && break
+            sleep 0.2
+        done
+        while [[ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]]; do
+            refresh || true
+            second=$(date +%S)
+            sleep "$((60 - 10#$second))"
+        done ;;
+    *) exit 2 ;;
+esac

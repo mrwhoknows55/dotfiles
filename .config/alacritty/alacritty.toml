@@ -1,0 +1,41 @@
+[window]
+padding = { x = 11, y = 9 }
+
+[font]
+normal = { family = "JetBrains Mono" }
+size = 11
+
+[colors.primary]
+background = "#211e1a"
+foreground = "#d0c8b8"
+
+[colors.cursor]
+text = "#211e1a"
+cursor = "#d28b96"
+
+[colors.selection]
+text = "#fff1e7"
+background = "#53373e"
+
+[colors.normal]
+black = "#2c2823"
+red = "#d28b96"
+green = "#a8b86a"
+yellow = "#d2ab75"
+blue = "#78a8b7"
+magenta = "#bd9cbc"
+cyan = "#88b6ac"
+white = "#d0c8b8"
+
+[colors.bright]
+black = "#968e7c"
+red = "#e9a4af"
+green = "#becd83"
+yellow = "#e4bf8c"
+blue = "#9bc4d0"
+magenta = "#d3b4d1"
+cyan = "#a2cbbb"
+white = "#f0e8d8"
+
+[colors]
+draw_bold_text_with_bright_colors = true

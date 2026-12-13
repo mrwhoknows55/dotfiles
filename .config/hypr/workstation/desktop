@@ -1,0 +1,379 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(dirname -- "$(realpath -- "$0")")
+export CLIPHIST_DB_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/hypr-workstation/clipboard.db"
+export CLIPHIST_MAX_ITEMS=100
+
+notify() {
+    notify-send "Desktop" "$1"
+}
+
+app() {
+    if ! command -v "$1" >/dev/null; then
+        notify "Missing command: $1"
+        return 1
+    fi
+    exec "$@"
+}
+
+rofi_workstation() {
+    local pidfile="${XDG_RUNTIME_DIR:?}/hypr-workstation-${HYPRLAND_INSTANCE_SIGNATURE:?}.rofi"
+    rofi -config "$root/rofi.rasi" -pid "$pidfile" "$@"
+}
+
+menu() {
+    rofi_workstation -dmenu -no-custom -p "$1"
+}
+
+lock() {
+    if ! pgrep -u "$UID" -x hyprlock >/dev/null; then
+        exec hyprlock -c "$root/hyprlock.conf"
+    fi
+}
+
+session_paths() {
+    : "${WAYLAND_DISPLAY:?Run from a Hyprland session}"
+    runtime="${XDG_RUNTIME_DIR:?}/hypr-workstation-${HYPRLAND_INSTANCE_SIGNATURE:?}"
+    logs="${XDG_STATE_HOME:-$HOME/.local/state}/hypr-workstation/sessions/$HYPRLAND_INSTANCE_SIGNATURE"
+    mkdir -p -m 700 -- "$logs"
+}
+
+session_waybar() {
+    [[ $1 =~ ^[0-9]+$ ]] &&
+        [[ $(cat "/proc/$1/comm" 2>/dev/null) == waybar ]] &&
+        grep -zFxq -- "HYPRLAND_INSTANCE_SIGNATURE=$HYPRLAND_INSTANCE_SIGNATURE" "/proc/$1/environ" 2>/dev/null
+}
+
+bar() (
+    umask 077
+    session_paths
+    exec 8>"$runtime.bar-lock"
+    flock 8
+    local operation=${1:-toggle} pid=''
+    if [[ -r $runtime.bar ]]; then
+        read -r pid < "$runtime.bar" || pid=''
+    fi
+    if session_waybar "$pid"; then
+        case "$operation" in
+            toggle) kill -USR1 "$pid"; return ;;
+            start) return 0 ;;
+            restart)
+                kill -TERM "$pid"
+                for (( attempt = 0; attempt < 50; attempt++ )); do
+                    session_waybar "$pid" || break
+                    sleep 0.1
+                done
+                if session_waybar "$pid"; then
+                    printf 'Waybar did not stop (PID %s)\n' "$pid" | tee -a "$logs/waybar.log" >&2
+                    return 1
+                fi ;;
+        esac
+    elif [[ $operation == toggle ]]; then
+        operation=start
+    fi
+    [[ $operation == start || $operation == restart ]] || return 2
+    printf '\n[%s] Starting Waybar\n' "$(date -Is)" >> "$logs/waybar.log"
+    GDK_BACKEND=wayland XDG_SESSION_TYPE=wayland waybar -c "$root/waybar.json" -s "$root/waybar.css" \
+        </dev/null >>"$logs/waybar.log" 2>&1 8>&- &
+    pid=$!
+    printf '%s\n' "$pid" > "$runtime.bar"
+    for (( attempt = 0; attempt < 30; attempt++ )); do
+        session_waybar "$pid" && return 0
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.1
+    done
+    printf 'Waybar failed to start. See %s/waybar.log\n' "$logs" >&2
+    return 1
+)
+
+session() (
+    umask 077
+    session_paths
+    exec 9>"$runtime.session-lock"
+    flock -n 9 || return 0
+    export XDG_SESSION_TYPE=wayland GDK_BACKEND=wayland
+    local environment=(WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE GDK_BACKEND)
+    local children=()
+    trap 'if (( ${#children[@]} )); then kill "${children[@]}" 2>/dev/null || true; fi' EXIT
+    trap 'exit 0' TERM INT HUP
+    start_helper() {
+        local component=$1
+        shift
+        (exec "$@") </dev/null >>"$logs/$component.log" 2>&1 9>&- &
+        children+=("$!")
+    }
+    cd -- "$root"
+    bar start 9>&- >>"$logs/session.log" 2>&1 &
+    start_helper systemd-environment systemctl --user import-environment "${environment[@]}"
+    start_helper dbus-environment dbus-update-activation-environment --systemd "${environment[@]}"
+    start_helper dunst dunst -conf "$root/dunstrc"
+    start_helper hyprpaper hyprpaper -c "$root/hyprpaper.conf"
+    start_helper wallpaper "$root/wallpaper" watch
+    start_helper hypridle hypridle -c "$root/hypridle.conf"
+    start_helper hyprsunset hyprsunset
+    start_helper clipboard bash -c 'mkdir -p -m 700 -- "${CLIPHIST_DB_PATH%/*}" && exec wl-paste --type text --watch cliphist store'
+    if command -v udiskie >/dev/null; then start_helper udiskie udiskie --no-tray --no-automount; fi
+    # End the session helpers when their Wayland server disappears.
+    while [[ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]]; do sleep 2; done
+    rm -f -- "$runtime.bar" "$runtime.night" "$runtime.scratch" "$runtime.wallpaper-lock"
+)
+
+scratch() (
+    exec 8>"${XDG_RUNTIME_DIR:?}/hypr-workstation-$HYPRLAND_INSTANCE_SIGNATURE.scratch"
+    flock -n 8 || return 0
+    local query='.[] | select(.mapped and .class == "hypr-workstation-scratch")'
+    if ! hyprctl -j clients | jq -e "$query" >/dev/null; then
+        alacritty --class hypr-workstation-scratch 8>&- &
+        local pid=$!
+        for (( attempt = 0; attempt < 30; attempt++ )); do
+            if hyprctl -j clients | jq -e "$query" >/dev/null; then
+                hyprctl dispatch 'hl.dsp.workspace.toggle_special("scratch")' >/dev/null
+                return
+            fi
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 0.1
+        done
+        notify 'Scratch terminal did not open'
+        return 1
+    fi
+    hyprctl dispatch 'hl.dsp.workspace.toggle_special("scratch")' >/dev/null
+)
+
+window_rows() {
+    hyprctl -j clients | jq -r '
+        .[] | select(.mapped and (.workspace.name | startswith("special:") | not))
+        | [.address, (.title + " · " + .class + " · " + .workspace.name | gsub("[[:cntrl:]]"; " "))] | join("\t")
+    '
+}
+
+focus_window() {
+    local address=$1
+    [[ $address =~ ^0x[0-9a-fA-F]+$ ]] || return 0
+    hyprctl dispatch "hl.dsp.focus({ window = 'address:$address' })" >/dev/null
+}
+
+window_picker() {
+    local selection
+    selection=$(window_rows | rofi_workstation -dmenu -no-custom -display-columns 2 -p Windows) || return 0
+    focus_window "${selection%%$'\t'*}"
+}
+
+search_mode() {
+    local mode=$1 action label icon
+    case "${ROFI_RETV:-0}:$mode" in
+        0:windows)
+            window_rows | while IFS=$'\t' read -r action label; do
+                printf '%s\0info\x1f%s\x1ficon\x1fpreferences-system-windows\n' "$label" "$action"
+            done ;;
+        0:actions)
+            while IFS='|' read -r action label icon; do
+                printf '%s\0info\x1f%s\x1ficon\x1f%s\n' "$label" "$action" "$icon"
+            done <<'ACTIONS'
+zed-dev|Zed · Workspace 1|accessories-text-editor
+terminal-dev|Terminal · Workspace 2|utilities-terminal
+brave-dev|Browser · Workspace 3|web-browser
+scratch|Toggle scratch terminal|utilities-terminal
+clipboard|Clipboard history|edit-paste
+night|Toggle night light|weather-clear-night
+power|Power menu|system-shutdown
+ACTIONS
+            ;;
+        1:windows|1:actions)
+            printf '%s %s\n' "$mode" "${ROFI_INFO:-}" > "$HYPR_WORKSTATION_SEARCH_RESULT" ;;
+    esac
+}
+
+launcher() (
+    local mode selection client='sh -c'
+    export HYPR_WORKSTATION_DESKTOP="$root/desktop"
+    HYPR_WORKSTATION_SEARCH_RESULT=$(mktemp "${XDG_RUNTIME_DIR:?}/hypr-workstation-search.XXXXXXXX")
+    export HYPR_WORKSTATION_SEARCH_RESULT
+    trap 'rm -f -- "$HYPR_WORKSTATION_SEARCH_RESULT"' EXIT
+    client+=" 'exec \"\$HYPR_WORKSTATION_DESKTOP\" search-mode \"\$1\"' sh"
+    rofi_workstation -show combi -modes combi \
+        -combi-modes "drun,windows:$client windows,actions:$client actions" "$@" || return
+    # Act after Rofi releases keyboard focus and its single-instance lock.
+    read -r mode selection < "$HYPR_WORKSTATION_SEARCH_RESULT" || return 0
+    case "$mode:$selection" in
+        windows:*) focus_window "$selection" ;;
+        actions:zed-dev|actions:terminal-dev|actions:brave-dev|actions:scratch|actions:clipboard|actions:night|actions:power)
+            "$root/desktop" "$selection" ;;
+    esac
+)
+
+workspace_app() {
+    local workspace=$1 command
+    shift
+    printf -v command '%q ' "$@"
+    command=$(jq -Rn --arg command "$command" '$command | @json')
+    hyprctl dispatch "hl.dsp.focus({ workspace = '$workspace' })" >/dev/null
+    hyprctl dispatch "hl.dsp.exec_cmd($command, { workspace = '$workspace' })" >/dev/null
+}
+
+clipboard() {
+    local selection action
+    action=${1:-copy}
+    if [[ $action == clear ]]; then
+        selection=$(printf '%s\n' 'Cancel' 'Clear history' | menu Clipboard) || return 0
+        [[ $selection == 'Clear history' ]] && cliphist wipe
+        return 0
+    fi
+    selection=$(cliphist list | rofi_workstation -dmenu -no-custom -display-columns 2 -p "Clipboard · $action") || return 0
+    if [[ $action == delete ]]; then
+        printf '%s\n' "$selection" | cliphist delete
+    else
+        printf '%s\n' "$selection" | cliphist decode | wl-copy
+    fi
+}
+
+screenshot() (
+    local mode=${1:-} geometry='' image output directory
+    if [[ -z $mode ]]; then
+        # Capture the active geometry before the menu receives focus.
+        geometry=$(hyprctl -j activewindow | jq -er 'select(.at and .size) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"') || geometry=''
+        mode=$(printf '%s\n' full region window | menu Screenshot) || return 0
+    fi
+    case "$mode" in
+        full) ;;
+        region) geometry=$(slurp) || return 0 ;;
+        window) [[ -n $geometry ]] || { notify 'No active window to capture'; return 1; } ;;
+        *) return 2 ;;
+    esac
+    image=$(mktemp --suffix=.png)
+    trap 'rm -f -- "$image"' EXIT
+    if [[ $mode == full ]]; then
+        grim "$image"
+    else
+        grim -g "$geometry" "$image"
+    fi
+    directory="$(xdg-user-dir PICTURES)/Screenshots"
+    mkdir -p -- "$directory"
+    output=$(mktemp "$directory/$(date +%F_%H-%M-%S)-XXXXXX.png")
+    if ! cp -- "$image" "$output"; then
+        rm -f -- "$output"
+        return 1
+    fi
+    if wl-copy --type image/png < "$output"; then
+        notify "Saved $output"
+    else
+        notify "Saved $output. Could not copy the image."
+    fi
+)
+
+power() {
+    local choice
+    choice=$(printf '%s\n' Lock Suspend Logout Reboot 'Power off' | menu Power) || return 0
+    case "$choice" in
+        Lock) lock ;;
+        Suspend) systemctl suspend ;;
+        Logout) hyprshutdown ;;
+        Reboot| 'Power off')
+            local confirmation
+            confirmation=$(printf '%s\n' Cancel "$choice" | menu Confirm) || return 0
+            [[ $confirmation == "$choice" ]] || return 0
+            if [[ $choice == Reboot ]]; then systemctl reboot; else systemctl poweroff; fi ;;
+    esac
+}
+
+tools() {
+    local choice
+    choice=$(printf '%s\n' 'Find window' 'Clipboard history' 'Delete clipboard item' 'Clear clipboard history' \
+        'Night light' 'Power menu' 'Keyboard shortcuts' | menu Tools) || return 0
+    case "$choice" in
+        'Find window') window_picker ;;
+        'Clipboard history') clipboard ;;
+        'Delete clipboard item') clipboard delete ;;
+        'Clear clipboard history') clipboard clear ;;
+        'Night light') night_light ;;
+        'Power menu') power ;;
+        'Keyboard shortcuts') menu Shortcuts < "$root/shortcuts" >/dev/null || true ;;
+    esac
+}
+
+night_light() {
+    local marker="$XDG_RUNTIME_DIR/hypr-workstation-$HYPRLAND_INSTANCE_SIGNATURE.night"
+    if [[ -e $marker ]]; then
+        hyprctl hyprsunset identity && rm -- "$marker"
+    else
+        hyprctl hyprsunset temperature 4200 && touch -- "$marker"
+    fi
+}
+
+case "${1:-}" in
+    session) session ;;
+    app) shift; app "$@" ;;
+    terminal) app alacritty ;;
+    scratch) scratch ;;
+    launcher) shift; launcher "$@" ;;
+    search-mode) search_mode "$2" ;;
+    run) rofi_workstation -show run ;;
+    emoji) app rofimoji --selector-args "$(printf '%s' "-config \"$root/rofi.rasi\"")" ;;
+    disks)
+        command -v udiskie-umount >/dev/null || { notify 'Missing command: udiskie'; exit 1; }
+        mapfile -t volumes < <(lsblk -Jp -o NAME,TYPE,FSTYPE,RM,HOTPLUG,MOUNTPOINT | jq -r '
+            .blockdevices[] | select(.rm or .hotplug) | recurse(.children[]?)
+            | select(.fstype and (.type == "part" or .type == "disk"))
+            | [.name, (if .mountpoint then "Unmount" else "Mount" end)] | @tsv
+        ')
+        (( ${#volumes[@]} )) || { notify 'No removable filesystems'; exit 0; }
+        choice=$(printf '%s\n' "${volumes[@]}" | menu Drives) || exit 0
+        IFS=$'\t' read -r device action <<< "$choice"
+        case "$action" in
+            Mount) app udiskie-mount "$device" ;;
+            Unmount) app udiskie-umount "$device" ;;
+        esac ;;
+    android)
+        entry="$HOME/Desktop/Android.desktop"
+        [[ -f $entry ]] || { notify "Missing launcher: $entry"; exit 1; }
+        app gio launch "$entry" ;;
+    android-helper)
+        command -v adb >/dev/null || { notify 'Missing command: adb'; exit 1; }
+        if [[ $2 == scrcpy.sh ]]; then
+            command -v scrcpy >/dev/null || { notify 'Missing command: scrcpy'; exit 1; }
+        fi
+        helper="$HOME/.local/bin/scripts/$2"
+        [[ -f $helper ]] || { notify "Missing helper: $helper"; exit 1; }
+        exec bash "$helper" ;;
+    mail)
+        if command -v chromium >/dev/null; then app chromium https://mail.google.com; fi
+        app brave https://mail.google.com ;;
+    zed-dev) workspace_app 1 "$root/desktop" app zeditor ;;
+    terminal-dev) workspace_app 2 "$root/desktop" terminal ;;
+    brave-dev)
+        command -v brave >/dev/null || { notify 'Missing command: brave'; exit 1; }
+        address=$(hyprctl -j clients | jq -r '[.[] | select(.mapped and (.class | ascii_downcase | test("^(brave|com[.]brave[.]browser)(-browser)?$")))] | sort_by(.focusHistoryID) | first | .address // empty')
+        if [[ $address =~ ^0x[0-9a-fA-F]+$ ]]; then
+            hyprctl dispatch "hl.dsp.window.move({ workspace = '3', window = 'address:$address', follow = true })" >/dev/null
+            hyprctl dispatch "hl.dsp.focus({ window = 'address:$address' })" >/dev/null
+        else
+            hyprctl dispatch 'hl.dsp.focus({ workspace = "3" })' >/dev/null
+            exec brave --new-window
+        fi ;;
+    bar) bar "${2:-toggle}" ;;
+    volume)
+        case "$2" in
+            up)
+                level=$(pactl get-sink-volume @DEFAULT_SINK@ | awk 'NR == 1 { gsub(/%/, "", $5); print $5 }')
+                if (( level < 97 )); then
+                    pactl set-sink-volume @DEFAULT_SINK@ +3%
+                elif (( level < 100 )); then
+                    pactl set-sink-volume @DEFAULT_SINK@ 100%
+                fi ;;
+            down) pactl set-sink-volume @DEFAULT_SINK@ -3% ;;
+            mute) pactl set-sink-mute @DEFAULT_SINK@ toggle ;;
+        esac ;;
+    brightness)
+        case "$2" in
+            up) brightnessctl -c backlight set +5% ;;
+            down) brightnessctl -c backlight -n 1 set 5%- ;;
+        esac ;;
+    windows) window_picker ;;
+    clipboard) clipboard "${2:-copy}" ;;
+    screenshot) screenshot "${2:-}" ;;
+    tools) tools ;;
+    power) power ;;
+    lock) lock ;;
+    night) night_light ;;
+    *) printf 'Unknown desktop action: %s\n' "${1:-}" >&2; exit 2 ;;
+esac
