@@ -1,15 +1,21 @@
 # MrWhoKnows' Linux Workflow/Rice
 
-### Packages required:
+## dwm on X11
+
+### Packages
+
+```sh
+pacman -S git vim ranger alacritty make sxhkd dmenu lynx feh zsh pulseaudio pulseaudio-alsa pavucontrol alsa-utils xorg-xinit mesa xf86-video-amdgpu otf-font-awesome ttf-joypixels
 ```
-pacman -S git vim ranger alacritty make sxhkd dmenu lynx feh zsh pulseaudio pulseaudio-alsa pavucontrol alsa-utils xorg-xinit mesa xf86-video-amdgpu otf-font-awesome ttf-joypixels 
-```
-### Other  stuff
+
+### Other setup
+
 1. OhMyZsh
 1. VimPlug
 1. GTK Themes
 1. Icons and Cursor Themes
 1. Screen Tearing Fix
+
 ## Hyprland on Arch
 
 This Wayland session uses Hyprland 0.57 Lua, the master layout, and the warm charcoal, dusty rose, and olive palette from [mrwhoknows.com](https://mrwhoknows.com). The existing X11 setup still starts on tty2.
@@ -27,6 +33,8 @@ The installer prints a deployment ID when it changes files. Run `./install.sh --
 Alacritty shares one configuration across Hyprland, dwm, and app-launcher entry points. Rofi, Dunst, GTK app surfaces, and X11 resources use the same warm background, ink, and rose selection colors. New app windows pick up the installed theme. The X11 startup script loads `.Xresources` on the next dwm login.
 
 ### Daily shortcuts
+
+The Hyprland touchpad uses natural scrolling. Drag two fingers up to move page content up. Mouse wheels use the standard direction. The touchpad setting is `input.touchpad.natural_scroll` in `.config/hypr/hyprland.lua`.
 
 | Keyboard | Trackpad or bar | Action |
 | --- | --- | --- |
@@ -47,7 +55,7 @@ Clipboard history stores up to 100 text entries across logins. Delete individual
 
 ### Waybar and wallpaper
 
-From a terminal inside Hyprland, restart the bar for the current session with:
+Run this command from a terminal inside Hyprland to restart the bar for the current session.
 
 ```sh
 "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/workstation/desktop" bar restart
