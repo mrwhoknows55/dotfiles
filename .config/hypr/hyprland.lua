@@ -21,7 +21,7 @@ hl.config({
     },
     input = {
         kb_options = "caps:swapescape,altwin:menu_win",
-        touchpad = { tap_to_click = true, disable_while_typing = true },
+        touchpad = { tap_to_click = true, disable_while_typing = true, natural_scroll = true },
     },
     misc = { disable_hyprland_logo = true, disable_splash_rendering = true },
 })
