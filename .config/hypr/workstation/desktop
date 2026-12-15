@@ -351,6 +351,10 @@ case "${1:-}" in
             exec brave --new-window
         fi ;;
     bar) bar "${2:-toggle}" ;;
+    network)
+        command -v nmtui >/dev/null || { notify 'Network controls require NetworkManager (nmtui)'; exit 1; }
+        app alacritty -e nmtui connect ;;
+    bluetooth) app blueman-manager ;;
     volume)
         case "$2" in
             up)

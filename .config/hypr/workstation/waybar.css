@@ -11,7 +11,7 @@ window#waybar {
     border-bottom: 1px solid #59463f;
 }
 
-#custom-search, #clock, #network, #backlight, #pulseaudio, #battery, #tray {
+#custom-search, #clock, #network, #bluetooth, #backlight, #pulseaudio, #battery, #tray {
     padding: 0 11px;
 }
 
@@ -37,7 +37,7 @@ window#waybar {
     color: #f0adb7;
 }
 
-#workspaces button:hover, #custom-search:hover {
+#workspaces button:hover, #custom-search:hover, #clock:hover, #network:hover, #bluetooth:hover, #backlight:hover, #pulseaudio:hover {
     background: #3b362e;
     box-shadow: none;
 }

@@ -51,8 +51,10 @@ The Hyprland touchpad uses natural scrolling. Drag two fingers up to move page c
 | Super+P or Super+F12 | Click **Search** | Search apps, open windows, and desktop actions |
 | Alt+Space | | Run a command |
 | Super+V | Search for **Clipboard history** | Copy an earlier text item |
+| | Click **Wi-Fi**, **LAN**, or **Offline** | Manage connections with NetworkManager (`nmtui`) |
+| | Click **BT** | Manage Bluetooth devices with Blueman |
 | Brightness keys or Super+Alt+Up/Down | Scroll over **Light** | Adjust the display backlight |
-| Volume Up/Down/Mute | Scroll or right-click over **Vol** | Adjust or mute the default audio output |
+| Volume Up/Down/Mute | Scroll, click, or right-click over **Vol** | Adjust volume, choose audio input and output in the mixer, or mute the default audio output |
 | Media Stop, Previous, Play/Pause, Next | | Control playback |
 | Print / Super+Print | | Capture the desktop / choose full, region, or active window |
 | Super+Ctrl+L / Super+Shift+E | Search for **Power menu** | Lock / power controls |

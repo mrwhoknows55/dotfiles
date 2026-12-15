@@ -13,6 +13,7 @@
   "modules-right": [
     "tray",
     "network",
+    "bluetooth",
     "backlight",
     "pulseaudio",
     "battery"
@@ -24,21 +25,32 @@
   },
   "clock": {
     "format": "{:%H:%M}",
-    "tooltip-format": "{:%A, %d %B %Y}"
+    "format-alt": "{:%a, %d %b %Y}",
+    "tooltip-format": "{:%A, %d %B %Y}\nClick to change view"
   },
   "network": {
+    "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/workstation/desktop\" network",
     "format-wifi": "Wi-Fi",
     "format-ethernet": "LAN",
     "format-disconnected": "Offline",
-    "tooltip-format": "{ifname} · {ipaddr}",
-    "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ifname} · {ipaddr}",
-    "tooltip-format-disconnected": "Network disconnected"
+    "tooltip-format": "{ifname} · {ipaddr}\nClick to manage connections",
+    "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ifname} · {ipaddr}\nClick to manage connections",
+    "tooltip-format-disconnected": "Network disconnected\nClick to manage connections"
   },
   "backlight": {
     "format": "Light {percent}%",
     "on-scroll-up": "\"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/workstation/desktop\" brightness up",
     "on-scroll-down": "\"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/workstation/desktop\" brightness down",
-    "tooltip-format": "Display brightness · {percent}%"
+    "tooltip-format": "Display brightness · {percent}%\nScroll to adjust"
+  },
+  "bluetooth": {
+    "format": "BT {status}",
+    "format-disabled": "BT off",
+    "format-off": "BT off",
+    "format-connected": "BT {num_connections}",
+    "on-click": "\"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/workstation/desktop\" bluetooth",
+    "tooltip-format": "Bluetooth · {status}\nClick to manage devices",
+    "tooltip-format-connected": "Bluetooth · {num_connections} connected\nClick to manage devices"
   },
   "pulseaudio": {
     "format": "Vol {volume}%",
@@ -46,7 +58,7 @@
     "on-click": "pavucontrol",
     "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
     "max-volume": 100,
-    "tooltip-format": "{desc} · {volume}%"
+    "tooltip-format": "{desc} · {volume}%\nScroll to adjust · Click for input/output · Right-click to mute"
   },
   "battery": {
     "states": {

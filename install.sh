@@ -9,7 +9,7 @@ packages=(
     hyprland hyprpaper hyprlock hypridle hyprsunset waybar rofi dunst
     alacritty ttf-jetbrains-mono rofimoji jq libnotify adwaita-icon-theme
     grim slurp wl-clipboard cliphist brightnessctl
-    pipewire wireplumber libpulse pavucontrol playerctl
+    pipewire wireplumber libpulse pavucontrol playerctl blueman
     xorg-xwayland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk qt6-wayland xdg-user-dirs udiskie
 )
 mode=preview
