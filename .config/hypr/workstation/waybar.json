@@ -37,8 +37,8 @@
   },
   "backlight": {
     "format": "Light {percent}%",
-    "on-scroll-up": "brightnessctl -c backlight set +5%",
-    "on-scroll-down": "brightnessctl -c backlight -n 1 set 5%-",
+    "on-scroll-up": "\"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/workstation/desktop\" brightness up",
+    "on-scroll-down": "\"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/workstation/desktop\" brightness down",
     "tooltip-format": "Display brightness · {percent}%"
   },
   "pulseaudio": {

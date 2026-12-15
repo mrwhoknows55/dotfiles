@@ -18,7 +18,7 @@ pacman -S git vim ranger alacritty make sxhkd dmenu lynx feh zsh pulseaudio puls
 
 ## Hyprland on Arch
 
-This Wayland session uses Hyprland 0.57 Lua, the master layout, and the warm charcoal, dusty rose, and olive palette from [mrwhoknows.com](https://mrwhoknows.com). The existing X11 setup still starts on tty2.
+This Wayland session uses Hyprland 0.57 Lua, the master layout, and the warm charcoal, dusty rose, and olive palette from [avadhut.dev](https://avadhut.dev).
 
 ```sh
 ./install.sh                     # Preview
@@ -26,7 +26,11 @@ This Wayland session uses Hyprland 0.57 Lua, the master layout, and the warm cha
 ./install.sh --apply             # Deploy configs only when dependencies are already installed
 ```
 
-Sign in on a free TTY other than tty2 and run `start-hyprland`. For the first trial, log out of dwm before starting Hyprland so the notification daemon and desktop portal can bind to the new session. Search for **Power menu** and choose **Logout** to return to the TTY.
+### Start a session
+
+Sign in on a free TTY and run `~/.local/bin/start-desktop hyprland` for Hyprland or `~/.local/bin/start-desktop dwm` for X11. The launcher sets the session type and GTK backend before starting the desktop. The repository’s login profiles still start dwm on tty2. The installer preserves your existing login profiles and their TTY choice.
+
+Log out of one desktop before starting the other so the notification daemon and desktop portal can bind to the new session. In Hyprland, search for **Power menu** and choose **Logout** to return to the TTY.
 
 The installer prints a deployment ID when it changes files. Run `./install.sh --restore <backup-id>` to restore the files and symlinks from that deployment and remove files it added. Restore newer deployments first. The installer stops if any file in that deployment was edited afterward. Backups live under `${XDG_STATE_HOME:-~/.local/state}/hypr-workstation`. Restore covers configuration files. Package changes and clipboard data are managed separately.
 
@@ -47,11 +51,15 @@ The Hyprland touchpad uses natural scrolling. Drag two fingers up to move page c
 | Super+P or Super+F12 | Click **Search** | Search apps, open windows, and desktop actions |
 | Alt+Space | | Run a command |
 | Super+V | Search for **Clipboard history** | Copy an earlier text item |
-| Brightness and volume keys | Scroll over **Light** or **Vol** | Adjust the backlight or default audio output |
+| Brightness keys or Super+Alt+Up/Down | Scroll over **Light** | Adjust the display backlight |
+| Volume Up/Down/Mute | Scroll or right-click over **Vol** | Adjust or mute the default audio output |
+| Media Stop, Previous, Play/Pause, Next | | Control playback |
 | Print / Super+Print | | Capture the desktop / choose full, region, or active window |
 | Super+Ctrl+L / Super+Shift+E | Search for **Power menu** | Lock / power controls |
 
 Clipboard history stores up to 100 text entries across logins. Delete individual items or wipe the history from **Tools**. Screenshots save under the XDG Pictures directory in `Screenshots` and copy as images. Search for **Toggle night light** to switch the display to or from 4200 K. The display locks after five idle minutes and turns off after ten.
+
+Press **Super+F1** and choose **Keyboard shortcuts** for the full Hyprland keymap. Brightness and volume controls also work while Hyprland is locked.
 
 ### Waybar and wallpaper
 
@@ -61,7 +69,7 @@ Run this command from a terminal inside Hyprland to restart the bar for the curr
 "${XDG_CONFIG_HOME:-$HOME/.config}/hypr/workstation/desktop" bar restart
 ```
 
-Waybar starts visible. The manual Hyprland session can inherit `GDK_BACKEND=x11` from the X11 environment, which makes Waybar exit with “Bar need to run under Wayland.” The session starts Waybar with GTK’s Wayland backend. Look for individual helper logs, including `waybar.log`, `systemd-environment.log`, and `wallpaper.log`, under `${XDG_STATE_HOME:-$HOME/.local/state}/hypr-workstation/sessions/$HYPRLAND_INSTANCE_SIGNATURE/`.
+Waybar starts visible with GTK’s Wayland backend. Look for individual helper logs, including `waybar.log`, `systemd-environment.log`, and `wallpaper.log`, under `${XDG_STATE_HOME:-$HOME/.local/state}/hypr-workstation/sessions/$HYPRLAND_INSTANCE_SIGNATURE/`.
 
 The wallpaper uses local images and the site’s offline schedule. Dawn starts at 05:30, morning at 07:30, midday at 11:00, golden hour at 16:00, dusk at 18:00, and night at 19:45. It refreshes at phase changes, after resume, and when a display connects. Check a fixed time with `"${XDG_CONFIG_HOME:-$HOME/.config}/hypr/workstation/wallpaper" phase 05:30`.
 

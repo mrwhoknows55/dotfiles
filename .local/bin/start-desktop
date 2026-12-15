@@ -1,0 +1,22 @@
+#!/bin/sh
+
+case "${1:-}" in
+    --help|-h) printf 'Usage: %s {hyprland|dwm} [arguments...]\n' "${0##*/}"; exit 0 ;;
+    hyprland|dwm) desktop=$1; shift ;;
+    *) printf 'Usage: %s {hyprland|dwm} [arguments...]\n' "${0##*/}" >&2; exit 2 ;;
+esac
+
+if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+    printf 'Start %s from a free TTY.\n' "$desktop" >&2
+    exit 1
+fi
+
+case "$desktop" in
+    hyprland)
+        unset SESSION_TYPE
+        export XDG_SESSION_TYPE=wayland GDK_BACKEND=wayland,x11
+        exec start-hyprland "$@" ;;
+    dwm)
+        export SESSION_TYPE=x11 XDG_SESSION_TYPE=x11 GDK_BACKEND=x11
+        exec startx "$@" ;;
+esac

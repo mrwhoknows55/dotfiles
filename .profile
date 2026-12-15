@@ -54,9 +54,8 @@ export PATH=${PATH}:$GOPATH
 export ZDOTDIR="$HOME/.config/zsh/"
 source $ZDOTDIR/.zshrc
 
-export XDG_SESSION_TYPE=x11
-export GDK_BACKEND=x11
-
 # Start graphical server on tty2 if not already running.
-[ "$(tty)" = "/dev/tty2" ] && ! pgrep -x Xorg >/dev/null && SESSION_TYPE=x11 GDK_BACKEND=x11 exec startx
+if [ "$(tty)" = "/dev/tty2" ] && [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && ! pgrep -x Xorg >/dev/null; then
+    exec startx
+fi
 

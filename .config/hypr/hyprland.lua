@@ -75,16 +75,18 @@ local commands = {
     ["Print"] = "screenshot full", ["SUPER + Print"] = "screenshot",
     ["XF86Tools"] = "app spotify", ["XF86Mail"] = "mail",
     ["XF86HomePage"] = "app dropbox", ["XF86Calculator"] = "app galculator",
-    ["XF86AudioMute"] = "volume mute",
     ["XF86AudioStop"] = "app playerctl stop", ["XF86AudioPrev"] = "app playerctl previous",
     ["XF86AudioPlay"] = "app playerctl play-pause", ["XF86AudioNext"] = "app playerctl next",
 }
 for keys, arguments in pairs(commands) do command(keys, arguments) end
 local repeat_control = { repeating = true, locked = true }
+command("XF86AudioMute", "volume mute", { locked = true })
 command("XF86AudioRaiseVolume", "volume up", repeat_control)
 command("XF86AudioLowerVolume", "volume down", repeat_control)
 command("XF86MonBrightnessUp", "brightness up", repeat_control)
 command("XF86MonBrightnessDown", "brightness down", repeat_control)
+command("SUPER + ALT + Up", "brightness up", repeat_control)
+command("SUPER + ALT + Down", "brightness down", repeat_control)
 
 command("SUPER + ALT + 1", "zed-dev")
 command("SUPER + ALT + 2", "terminal-dev")

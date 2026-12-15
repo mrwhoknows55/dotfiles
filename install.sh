@@ -44,7 +44,8 @@ fi
 (( EUID != 0 )) || { printf 'Run as the desktop user.\n' >&2; exit 1; }
 umask 077
 
-files=(hyprland.lua home/.Xresources xdg/alacritty/alacritty.toml xdg/rofi/config.rasi xdg/dunst/dunstrc
+files=(hyprland.lua home/.Xresources home/.xinitrc home/.local/bin/start-desktop
+    xdg/alacritty/alacritty.toml xdg/rofi/config.rasi xdg/dunst/dunstrc xdg/sxhkd/sxhkdrc
     xdg/gtk-3.0/gtk.css xdg/gtk-4.0/gtk.css)
 for source in "$repo"/.config/hypr/workstation/*; do
     files+=("workstation/${source##*/}")
@@ -192,4 +193,4 @@ for path in "${changes[@]}"; do
 done
 touch -- "$backup/complete"
 trap - EXIT INT TERM
-printf 'Deployment ID: %s\nStart from a free TTY with start-hyprland.\n' "${backup##*/}"
+printf 'Deployment ID: %s\nStart Hyprland from a free TTY with ~/.local/bin/start-desktop hyprland.\n' "${backup##*/}"

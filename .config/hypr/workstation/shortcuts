@@ -4,6 +4,15 @@ Super+Shift+1–9           Move window to workspace
 Super+Tab                 Previous workspace
 Super+J/K                 Cycle window focus
 Super+H/L                 Adjust master width
+Super+I/D                 Adjust master window count
+Super+Shift+Return        Promote focused window to master
+Super+Shift+C             Close focused window
+Super+T/C/M               Left master / centered master / monocle
+Super+Space               Switch between master and monocle
+Super+Ctrl+comma/period   Switch between master and monocle
+Super+Shift+Space/F       Float / fullscreen focused window
+Super+comma/period        Focus left / right monitor
+Super+Shift+comma/period  Move window to left / right monitor
 Super+grave               Scratch terminal
 Super+Ctrl+Space          Find window
 Super+V                   Clipboard history
@@ -12,9 +21,22 @@ Super+Return or F11       Terminal
 Super+P or F12            Search apps, windows, and actions
 Alt+Space                 Run a command
 Super+Z                   Emoji picker
+Super+E                   File manager
+Super+W / Super+Shift+W   Brave / Firefox
+Super+A                   Android Studio launcher
+Super+X / Super+Shift+X   scrcpy / ADB helper
+Super+F10                 Removable drives
 Super+B                   Toggle top bar
 Print / Super+Print       Screenshot / capture menu
 Super+Ctrl+L              Lock
 Super+Shift+E             Power menu
+Brightness Up/Down        Adjust display brightness
+Super+Alt+Up/Down          Adjust display brightness
+Volume Up/Down/Mute       Adjust or mute audio output
+Stop / Prev / Play / Next Control media playback
+Tools / Mail keys         Spotify / Gmail
+Home / Calculator keys    Dropbox / Galculator
+Super+left/right drag     Move / resize a window
+Super+middle click        Toggle window floating
 Three fingers left/right  Switch workspace
 Four fingers up/down      Find window / scratch terminal

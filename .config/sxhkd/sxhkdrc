@@ -13,7 +13,7 @@ super + z
 ## Apps
 
 super + a
-	./Desktop/Android.desktop
+	if command -v studio >/dev/null; then studio; else gio launch "$HOME/Desktop/Android.desktop"; fi
 super + e
 	$FILE
 super + w
@@ -33,7 +33,14 @@ Print
 super + Print
 	$SCRIPTS/screenshot-rofi.sh
 
-### Fn + Fn Keys
+## Brightness
+
+{XF86MonBrightnessUp,super + alt + Up}
+	brightnessctl -c backlight set +5%
+{XF86MonBrightnessDown,super + alt + Down}
+	brightnessctl -c backlight --min-value=1 set 5%-
+
+## Fn and media keys
 
 # Fn+F1
 XF86Tools

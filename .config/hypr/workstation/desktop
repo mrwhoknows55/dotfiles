@@ -366,7 +366,7 @@ case "${1:-}" in
     brightness)
         case "$2" in
             up) brightnessctl -c backlight set +5% ;;
-            down) brightnessctl -c backlight -n 1 set 5%- ;;
+            down) brightnessctl -c backlight --min-value=1 set 5%- ;;
         esac ;;
     windows) window_picker ;;
     clipboard) clipboard "${2:-copy}" ;;
